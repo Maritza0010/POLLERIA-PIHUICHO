@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pihuicho - Sistema de Caja</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <!-- ==================== LOGIN ==================== -->
+    <div id="login-screen" class="login-container">
+        <div class="login-box">
+            <img src="img/logo.png" alt="Pihuicho" class="login-logo" onerror="this.src='https://via.placeholder.com/140x140/E30613/FFFFFF?text=P'">
+            <h1>Pihuicho</h1>
+            <p>Pollo Peruano · Carapongo</p>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="login-usuario" placeholder="Ingrese su usuario" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-password" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Ingresar
+                </button>
+            </form>
+            <p style="margin-top:16px; font-size:0.8rem; color:#999;">
+                Usuario demo: <b>admin</b> / <b>admin123</b>
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
+    <div id="app" class="hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <img src="img/logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/42x42/E30613/FFFFFF?text=P'">
+                <h1>Pihuicho · Módulo de Caja</h1>
+            </div>
+            <div class="user-info">
+                <span class="turno" id="turno-actual">Turno: Mañana</span>
+                <span><i class="fas fa-user"></i> <span id="nombre-usuario">Admin</span></span>
+                <button class="btn btn-outline" style="padding:6px 14px; font-size:0.85rem; color:white; border-color:white;" onclick="cerrarSesion()">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido principal -->
+        <div class="main-content">
+            
+            <!-- ===== COLUMNA IZQUIERDA: MESAS ===== -->
+            <aside class="panel-mesas">
+                <div class="panel-header">
+                    <span><i class="fas fa-chair"></i> Mesas</span>
+                </div>
+                
+                <div class="pisos-tabs">
+                    <div class="piso-tab active" data-piso="1" onclick="cambiarPiso(1)">1° Piso</div>
+                    <div class="piso-tab" data-piso="2" onclick="cambiarPiso(2)">2° Piso</div>
+                    <div class="piso-tab" data-piso="3" onclick="cambiarPiso(3)">3° Piso</div>
+                </div>
+                
+                <div class="mesas-grid" id="mesas-grid">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </aside>
+
+            <!-- ===== COLUMNA CENTRAL ===== -->
+            <main class="panel-central">
+                <!-- Info de la comanda actual -->
+                <div class="comanda-info">
+                    <div class="info-item">
+                        <label>MESA / PEDIDO</label>
+                        <span id="info-mesa">—</span>
+                    </div>
+                    <div class="info-item">
+                        <label>ESTADO</label>
+                        <span id="info-estado">Sin pedido</span>
+                    </div>
+                    
+                    <div class="tipo-venta-btns">
+                        <button class="tipo-btn active" data-tipo="mesa" onclick="cambiarTipoVenta('mesa')">
+                            <i class="fas fa-utensils"></i> Mesa
+                        </button>
+                        <button class="tipo-btn" data-tipo="llevar" onclick="cambiarTipoVenta('llevar')">
+                            <i class="fas fa-shopping-bag"></i> Para Llevar
+                        </button>
+                        <button class="tipo-btn" data-tipo="delivery" onclick="cambiarTipoVenta('delivery')">
+                            <i class="fas fa-motorcycle"></i> Delivery
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Categorías -->
+                <div class="categorias-bar" id="categorias-bar">
+                    <!-- Se llena dinámicamente -->
+                </div>
+
+                <!-- Productos -->
+                <div class="productos-grid" id="productos-grid">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </main>
+
+            <!-- ===== COLUMNA DERECHA: PEDIDO ===== -->
+            <aside class="panel-pedido">
+                <div class="panel-header">
+                    <span><i class="fas fa-receipt"></i> Pedido Actual</span>
+                    <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="limpiarPedido()">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+
+                <div class="pedido-items" id="pedido-items">
+                    <p style="text-align:center; color:#999; margin-top:40px;">
+                        <i class="fas fa-cart-plus" style="font-size:2rem;"></i><br>
+                        Agregue productos
+                    </p>
+                </div>
+
+                <div class="pedido-totales">
+                    <div class="total-linea">
+                        <span>Subtotal</span>
+                        <span id="subtotal">S/ 0.00</span>
+                    </div>
+                    <div class="total-linea">
+                        <span>Descuento</span>
+                        <span id="descuento">S/ 0.00</span>
+                    </div>
+                    <div class="total-linea" id="linea-delivery" class="hidden">
+                        <span>Delivery</span>
+                        <span id="costo-delivery">S/ 0.00</span>
+                    </div>
+                    <div class="total-linea total-final">
+                        <span>TOTAL</span>
+                        <span id="total">S/ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="pedido-acciones">
+                    <button class="btn btn-secondary" onclick="abrirModalNotas()">
+                        <i class="fas fa-sticky-note"></i> Nota
+                    </button>
+                    <button class="btn btn-info" onclick="abrirReportes()">
+                        <i class="fas fa-chart-bar"></i> Reportes
+                    </button>
+                    <button class="btn btn-warning" onclick="abrirCajaES()">
+                        <i class="fas fa-cash-register"></i> Caja E/S
+                    </button>
+                    <button class="btn btn-secondary" onclick="buscarPedido()">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                    <button class="btn btn-cobrar btn-success" onclick="abrirModalCobro()">
+                        <i class="fas fa-money-bill-wave"></i> COBRAR (F3)
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL DE COBRO ==================== -->
+    <div class="modal-overlay" id="modal-cobro">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-money-bill-wave"></i> Cobrar Pedido</h2>
+                <button class="modal-close" onclick="cerrarModal('modal-cobro')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:0.9rem; color:#666;">Total a cobrar</div>
+                    <div style="font-size:2.2rem; font-weight:800; color:var(--rojo-principal);" id="cobro-total">S/ 0.00</div>
+                </div>
+
+                <label style="font-weight:600; margin-bottom:8px; display:block;">Método de pago</label>
+                <div class="pago-opciones">
+                    <div class="pago-btn active" data-pago="efectivo" onclick="seleccionarPago('efectivo')">
+                        <i class="fas fa-money-bill"></i><br>Efectivo
+                    </div>
+                    <div class="pago-btn" data-pago="yape" onclick="seleccionarPago('yape')">
+                        <i class="fas fa-mobile-alt"></i><br>Yape
+                    </div>
+                    <div class="pago-btn" data-pago="plin" onclick="seleccionarPago('plin')">
+                        <i class="fas fa-mobile-alt"></i><br>Plin
+                    </div>
+                    <div class="pago-btn" data-pago="tarjeta" onclick="seleccionarPago('tarjeta')">
+                        <i class="fas fa-credit-card"></i><br>Tarjeta
+                    </div>
+                </div>
+
+                <div class="form-group" id="grupo-efectivo">
+                    <label>¿Con cuánto paga?</label>
+                    <input type="number" class="input-monto" id="monto-recibido" placeholder="0.00" step="0.10" min="0">
+                </div>
+
+                <div style="text-align:center; margin-top:12px; font-size:1.1rem;">
+                    Vuelto: <strong id="vuelto" style="color:var(--verde);">S/ 0.00</strong>
+                </div>
+
+                <!-- Datos extra para Delivery -->
+                <div id="datos-delivery" class="hidden" style="margin-top:20px;">
+                    <div class="form-group">
+                        <label>Nombre del cliente</label>
+                        <input type="text" id="cliente-nombre" placeholder="Nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="cliente-telefono" placeholder="999 999 999">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección</label>
+                        <input type="text" id="cliente-direccion" placeholder="Dirección de entrega">
+                    </div>
+                    <div class="form-group">
+                        <label>Costo de delivery (S/)</label>
+                        <input type="number" id="input-delivery" value="5.00" step="0.50" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal('modal-cobro')">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmarCobro()">
+                    <i class="fas fa-check"></i> Confirmar y Emitir Boleta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL REPORTES ==================== -->
+    <div class="modal-overlay" id="modal-reportes">
+        <div class="modal" style="max-width:900px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-bar"></i> Reportes</h2>
+                <button class="modal-close" onclick="cerrarModal('modal-reportes')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="filtros-reportes" style="box-shadow:none; padding:0; margin-bottom:20px;">
+                    <div class="filtro-group">
+                        <label>Período</label>
+                        <select id="filtro-periodo">
+                            <option value="hoy">Hoy</option>
+                            <option value="semana">Esta semana</option>
+                            <option value="mes">Este mes</option>
+                            <option value="personalizado">Personalizado</option>
+                        </select>
+                    </div>
+                    <div class="filtro-group">
+                        <label>Tipo de venta</label>
+                        <select id="filtro-tipo">
+                            <option value="todos">Todos</option>
+                            <option value="mesa">Mesa</option>
+                            <option value="llevar">Para Llevar</option>
+                            <option value="delivery">Delivery</option>
+                        </select>
+                    </div>
+                    <div class="filtro-group">
+                        <label>Método de pago</label>
+                        <select id="filtro-pago">
+                            <option value="todos">Todos</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="yape">Yape</option>
+                            <option value="plin">Plin</option>
+                            <option value="tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="generarReporte()">
+                        <i class="fas fa-search"></i> Generar
+                    </button>
+                </div>
+
+                <div class="cards-resumen" id="resumen-reportes">
+                    <div class="card-resumen">
+                        <div class="valor" id="rep-total-ventas">S/ 0.00</div>
+                        <div class="etiqueta">Total Ventas</div>
+                    </div>
+                    <div class="card-resumen">
+                        <div class="valor" id="rep-cantidad">0</div>
+                        <div class="etiqueta">Pedidos</div>
+                    </div>
+                    <div class="card-resumen">
+                        <div class="valor" id="rep-ticket-prom">S/ 0.00</div>
+                        <div class="etiqueta">Ticket Promedio</div>
+                    </div>
+                </div>
+
+                <div class="tabla-reportes">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N° Comp.</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Pago</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-reportes-body">
+                            <tr><td colspan="5" style="text-align:center; color:#999;">Genere un reporte</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BOLETA (oculta para imprimir) ==================== -->
+    <div id="boleta-imprimir" class="hidden">
+        <div class="boleta">
+            <div class="centro">
+                <img src="img/logoboleta.png" alt="Logo de Pihuicho" class="logo-boleta">
+                Pollo Peruano<br>
+                Av. Carapongo Mz D1 Lt 25<br>
+                San Antonio de Carapongo<br>
+                Tel: 921 619 502<br>
+                R.U.C. 10481154478
+            </div>
+            <div class="separador"></div>
+            <div class="centro">
+                <strong>NOTA DE VENTA</strong><br>
+                N° <span id="bol-numero"></span>
+            </div>
+            <div class="separador"></div>
+            Fecha: <span id="bol-fecha"></span><br>
+            Cajero: <span id="bol-cajero"></span><br>
+            Turno: <span id="bol-turno"></span><br>
+            Tipo: <span id="bol-tipo"></span><br>
+            Cliente: <span id="bol-cliente"></span><br>
+            Pago: <span id="bol-pago"></span>
+            <div class="separador"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align:left;">Producto</th>
+                        <th>Cant</th>
+                        <th class="derecha">Total</th>
+                    </tr>
+                </thead>
+                <tbody id="bol-items"></tbody>
+            </table>
+            <div class="separador"></div>
+            <table>
+                <tr>
+                    <td>Subtotal</td>
+                    <td class="derecha" id="bol-subtotal"></td>
+                </tr>
+                <tr id="bol-fila-delivery">
+                    <td>Delivery</td>
+                    <td class="derecha" id="bol-delivery"></td>
+                </tr>
+                <tr>
+                    <td>Descuento</td>
+                    <td class="derecha" id="bol-descuento"></td>
+                </tr>
+                <tr>
+                    <td><strong>TOTAL</strong></td>
+                    <td class="derecha"><strong id="bol-total"></strong></td>
+                </tr>
+            </table>
+            <div class="separador"></div>
+            <div class="centro">
+                ¡Gracias por su compra!<br>
+                WhatsApp: 921 619 502
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
